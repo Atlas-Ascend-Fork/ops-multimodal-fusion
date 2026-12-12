@@ -303,6 +303,8 @@ KITTI 3D Car 检测，**特征级（深度体素）多模态融合**：IVLM（�
 | `model/hmfi/eval_hmfi_official.py` | 新增：官方 KittiMetric 端到端评估入口（原项目无此入口，需按 4.1/4.2 同口径评估，见 4.3.3） |
 | `model/hmfi/sweep_hmfi_official.py` | 新增：后处理阈值离线扫描（自训权重需选 score/nms 阈值，见 4.3.4） |
 | `model/hmfi/avg_ckpts.py` | 新增：融合权重等权平均（SWA），生成 `hmfi_best.pth` |
+
+等权平均只对浮点权重计算均值。整数/布尔等非浮点 buffer 保留原始值和 dtype，要求各 checkpoint 一致，否则拒绝保存平均结果。
 | `common/patches/mmcv_sparse_conv.py` | 新增：mmcv 稀疏卷积 NPU 适配——`get_indice_pairs`/`indice_conv` 为 CUDA-only、NPU 不可用，故用纯 torch 同语义替换 + monkey-patch（默认 `get_indice_pairs_fast`） |
 | `indice_conv/arch35/` | 新增：Ascend C 算子 `indice_conv`（稀疏卷积计算提速；mmcv 原实现 CUDA-only） |
 | `get_indice_pairs/arch35/` | 新增：Ascend C 算子 `get_indice_pairs_subm_lookup`（subm 邻居查重；原纯 torch 实现里的 `torch.searchsorted` 在 NPU 上很慢，改由 kernel 并行查找） |
