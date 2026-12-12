@@ -94,23 +94,28 @@ print(result.shape)  # torch.Size([32, 64])
 print(result.device)  # npu
 ```
 
-### 调用方式说明
+### add 算子（两个输入）
 
-所有算子通过 PyTorch 扩展机制注册，调用方式统一：
+该算子在 Ascend 950 上可用。
 
 ```python
-torch.ops.ops_multimodal_fusion.${op_name}(input_tensor)
+import torch
+import torch_npu
+import ops_multimodal_fusion
+
+x = torch.randn(32, 64, dtype=torch.float32).npu()
+y = torch.randn(32, 64, dtype=torch.float32).npu()
+result = torch.ops.ops_multimodal_fusion.add(x, y)
+print(result.shape)  # torch.Size([32, 64])
 ```
 
-**参数说明**：
-- `${op_name}`：算子名称，如 `abs`
-- `input_tensor`：输入张量，需先移至 NPU（`.npu()`）
+### 调用方式说明
+
+算子通过 `torch.ops.ops_multimodal_fusion` 调用。每个算子的参数数量、顺序和类型见[接口支持清单](../op_support_list.md)。调用前请将输入张量移至 NPU（`.npu()`），并按接口签名传入其他参数。
 
 ### 返回值
 
-算子返回结果张量，设备为 NPU。
-
-如需将结果移至 CPU：
+返回值的类型和数量以接口签名为准。对于上面返回单个 NPU 张量的两个示例，可调用 `.cpu()` 将结果移至 CPU。
 
 ```python
 result_cpu = result.cpu()
