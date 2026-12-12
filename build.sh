@@ -238,6 +238,11 @@ while [[ $# -gt 0 ]]; do
             ;;
         --filelist=*)
             FILELIST="${1#--filelist=}"
+            if [[ -z "$FILELIST" ]]; then
+                echo "ERROR: --filelist= requires a non-empty file path" >&2
+                usage >&2
+                exit 1
+            fi
             shift
             ;;
         *)
