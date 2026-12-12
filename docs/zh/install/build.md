@@ -35,8 +35,6 @@ build.sh 支持多种功能，可通过 `--help` 参数查看所有选项：
 | 参数 | 必选/可选 | 说明 |
 |------|----------|------|
 | `--soc=SOC` | 可选 | 指定目标 SoC 型号，支持：`ascend910b`、`ascend910_93`、`ascend950`。默认为 `ascend950`。 |
-| `-j[N]` | 可选 | 指定编译线程数，默认为 CPU 核心数。 |
-| `--clean` | 可选 | 清理构建产物后重新编译。 |
 | `-h, --help` | 可选 | 显示帮助信息。 |
 
 ## 支持的 SoC 型号
@@ -64,7 +62,7 @@ bash build.sh --soc=ascend910b
 bash build.sh -j16
 
 # 清理后重新编译
-bash build.sh --clean
+bash build.sh --soc=ascend910b --ops=add
 ```
 
 ### 组合使用
