@@ -35,7 +35,7 @@ docs/
 | [快速入门](QUICKSTART.md) | 从零开始快速体验项目核心基础能力 |
 | [开发方式](development.md) | 介绍项目的开发方式和算子交付件 |
 | [目录结构](dir_structure.md) | 介绍项目完整的目录结构 |
-| [实现状态](implementation.md) | 介绍项目 API 实现进度 |
+| [实现状态](zh/op_support_list.md) | 介绍项目 API 实现进度 |
 | [接口列表](zh/api_list.md) | 介绍项目包含的所有算子接口 |
 | [环境部署](zh/install/quick_install.md) | 介绍项目的基础环境搭建 |
 | [项目目录](zh/install/dir_structure.md) | 介绍项目完整的目录结构和各目录/文件的作用 |
