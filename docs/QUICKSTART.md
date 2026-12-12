@@ -41,7 +41,7 @@ $\{soc\_version\} 设置方法如下：
 若提示如下信息，说明编译成功。
 
 ```bash
-Build wheel success: dist/ops_multimodal_fusion-1.0.0-cp38-abi3-*.whl
+Build wheel success: dist/ops_multimodal_fusion-*.whl
 ```
 
 编译成功后，wheel 包存放于项目根目录的 `dist/` 目录下。
@@ -49,7 +49,7 @@ Build wheel success: dist/ops_multimodal_fusion-1.0.0-cp38-abi3-*.whl
 ### 2. 安装 ops-multimodal-fusion 包
 
 ```bash
-pip install dist/ops_multimodal_fusion-1.0.0-cp38-abi3-*.whl --force-reinstall --no-deps
+pip install dist/ops_multimodal_fusion-*.whl --force-reinstall --no-deps
 ```
 
 ### 3. 快速验证：运行算子样例
