@@ -80,7 +80,7 @@ SHAPE_DIM_CASES = [
 
 # p values: 1.0 L1 special branch 2.0 L2 special branch 3.0 general branch
 # 0.5 (fractional general branch), float('inf') (special max branch)
-P_VALUES = [0.5, 1.0, 2.0, 3.0, float('inf')]
+P_VALUES = [0.0, 0.5, 1.0, 2.0, 3.0, float('inf')]
 
 
 @pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
@@ -103,3 +103,21 @@ def test_norm_float32(shape, dim, p, keepdim):
     assert torch.allclose(result, expected, rtol=rtol, atol=atol),\
         f"Norm failed for shape {shape}, dim {dim}, p {p}, keepdim {keepdim}. " \
         f"Max diff: {torch.max(torch.abs(result - expected)):.6f}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dim", [0, -1])
+@pytest.mark.parametrize("keepdim", [True, False])
+def test_norm_zero_counts_nonzero(dim, keepdim):
+    x = torch.tensor([
+        [0.0, 1.0, -2.0, 3.0, -0.0],
+        [-0.0, 0.0, 0.0, -0.0, 0.0],
+        [float("nan"), float("inf"), -float("inf"), 2.0 ** -149, 0.0],
+    ], dtype=torch.float32)
+    device_input = x.npu()
+    if dim == 0:
+        x = x.t()
+        device_input = device_input.t()
+    actual = torch.ops.ops_multimodal_fusion.norm(device_input, 0.0, dim, keepdim)
+    expected = torch.norm(x, p=0.0, dim=dim, keepdim=keepdim)
+    torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
