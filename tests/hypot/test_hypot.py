@@ -108,3 +108,19 @@ def test_hypot_zero(dtype):
     r_zx = torch.ops.ops_multimodal_fusion.hypot(zeros.npu(), x.npu()).cpu()
     assert torch.allclose(r_zx, x.abs(), **tol),\
         f"hypot(0,x) expected |x|, max diff {torch.max(torch.abs(r_zx - x.abs())):.6f}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype,large,small", [
+    (torch.float16, 100., 1e-5),
+    (torch.float32, 1e20, 1e-30),
+])
+def test_hypot_extreme_magnitudes(dtype, large, small):
+    limit = torch.finfo(dtype).max
+    a = torch.tensor([3 * large, -3 * small, -0., limit, limit, torch.inf, torch.nan, torch.nan], dtype=dtype)
+    b = torch.tensor([4 * large, 4 * small, -0., 0., limit, torch.nan, -torch.inf, 1.], dtype=dtype)
+    expected = torch.hypot(a.double(), b.double()).to(dtype)
+    for x, y in ((a, b), (b, a)):
+        actual = torch.ops.ops_multimodal_fusion.hypot(x.npu(), y.npu()).cpu()
+        torch.testing.assert_close(actual, expected, rtol=_tolerances(dtype)["rtol"], atol=0, equal_nan=True)
+        assert not actual[2].signbit()
