@@ -291,3 +291,17 @@ def test_logcumsumexp_rejects_invalid_dim():
     x = torch.ones((2, 3), dtype=torch.float32).npu()
     with pytest.raises(RuntimeError, match="logcumsumexp"):
         torch.ops.ops_multimodal_fusion.logcumsumexp(x, 2)
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("width", [1, 129])
+def test_logcumsumexp_finite_maxima_stay_finite(width):
+    limit = torch.finfo(torch.float32).max
+    x = torch.tensor([
+        [limit, limit, 0.0, -limit],
+        [-limit, -limit, -limit, 0.0],
+        [-float("inf"), -limit, 0.0, float("inf")],
+    ], dtype=torch.float32).unsqueeze(-1).expand(-1, -1, width).contiguous()
+    expected = torch.logcumsumexp(x.double(), dim=1).float()
+    actual = torch.ops.ops_multimodal_fusion.logcumsumexp(x.npu(), 1)
+    torch.testing.assert_close(actual.cpu(), expected, rtol=0, atol=0)
