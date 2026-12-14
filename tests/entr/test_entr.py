@@ -116,17 +116,8 @@ def test_entr_negative(dtype):
 @pytest.mark.parametrize("shape", [(1024,), (32, 32), (4, 3, 64, 64)])
 @pytest.mark.parametrize("dtype", DTYPES)
 def test_entr_mixed(shape, dtype):
-    """Mixed-sign inputs exercise all three branches in one tensor.
-
-    The Relu-based sign mask has a narrow transition window around zero
-    (O(1/SHARPNESS) = O(1e-6) for fp32, O(1e-4) for fp16); ensure non-zero
-    inputs stay well outside it so the x<0 branch evaluates to -inf exactly.
-    """
-    gap = 1e-2 if dtype == torch.float16 else 1e-5
+    """Exercise all three branches without excluding values near zero."""
     a = torch.empty(*shape, dtype=dtype).uniform_(-1.0, 1.0)
-    # Push any tiny-magnitude values away from 0 without flipping sign.
-    too_small = a.abs() < gap
-    a = torch.where(too_small, torch.full_like(a, gap) * a.sign(), a)
     flat = a.view(-1)
     flat[:: max(1, flat.numel() // 32)] = 0.0  # scatter a few exact zeros
 
@@ -143,3 +134,16 @@ def test_entr_mixed(shape, dtype):
     assert torch.allclose(result[finite_mask], expected[finite_mask], **tol),\
         f"Entr (mixed) finite-region mismatch for shape {shape}, dtype {dtype}. " \
         f"Max diff: {torch.max(torch.abs(result[finite_mask] - expected[finite_mask])):.6f}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_entr_near_zero(dtype):
+    info = torch.finfo(dtype)
+    smallest = info.tiny * info.eps
+    x = torch.tensor([-torch.inf, -1e-7, -info.tiny, -smallest, -0., 0., smallest,
+                      info.tiny, 1., torch.inf, torch.nan], dtype=dtype)
+    expected = torch.special.entr(x.double()).to(dtype)
+    actual = torch.ops.ops_multimodal_fusion.entr(x.npu()).cpu()
+    torch.testing.assert_close(actual, expected, rtol=1e-3 if dtype == torch.float16 else 2e-6,
+                               atol=0, equal_nan=True)
