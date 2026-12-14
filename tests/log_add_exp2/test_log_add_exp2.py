@@ -269,3 +269,15 @@ def test_log_add_exp2_rejects_dtype_mismatch():
     b = torch.zeros((4,), dtype=torch.float16).npu()
     with pytest.raises(RuntimeError, match="log_add_exp2"):
         torch.ops.ops_multimodal_fusion.log_add_exp2(a, b)
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_log_add_exp2_small_correction(dtype):
+    """The log term remains representable even when adding the exponential to one rounds to one."""
+    a = torch.tensor([-18.5, -24., -25., -28., -64., -120., -150., -151., -torch.inf], dtype=dtype)
+    b = torch.zeros_like(a)
+    expected = torch.logaddexp2(a.double(), b.double()).to(dtype)
+    for x, y in ((a, b), (b, a)):
+        result = torch.ops.ops_multimodal_fusion.log_add_exp2(x.npu(), y.npu()).cpu()
+        torch.testing.assert_close(result, expected, atol=0, rtol=1e-5 if dtype == torch.float32 else 1e-3)
