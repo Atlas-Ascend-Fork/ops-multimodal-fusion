@@ -2,14 +2,14 @@
 
 贡献新算子时，须在 PR 描述中附上精度测试报告。报告请参考本模版撰写：复制下方模版内容，将 `${}` 占位符替换为实际内容，未涉及项可标注"不适用"。
 
-精度判定以[生态算子开源精度标准](https://gitcode.com/cann/opbase/blob/master/docs/zh/ops_precision_standard/experimental_standard.md) MERE/MARE 口径为唯一通过依据。
+精度判定以[生态算子开源精度标准](https://gitcode.com/cann/opbase/blob/master/docs/zh/ops_precision_standard/mixed_tolerance_standard.md) MERE/MARE 口径为唯一通过依据。
 
 ## 模版
 
 ```markdown
 # ${op_name} 精度验收报告
 
-> 评测来源模式 **${A：有评测集 / B：无评测集（自建测试）}**，比对基准为 ${golden 来源及路径}，精度判定以[生态算子开源精度标准](https://gitcode.com/cann/opbase/blob/master/docs/zh/ops_precision_standard/experimental_standard.md) MERE/MARE 口径为唯一通过依据。本报告精度项实测值由 ${实测值采集方式及脚本路径} 采集，不采信开发者产物自述结论。
+> 评测来源模式 **${A：有评测集 / B：无评测集（自建测试）}**，比对基准为 ${golden 来源及路径}，精度判定以[生态算子开源精度标准](https://gitcode.com/cann/opbase/blob/master/docs/zh/ops_precision_standard/mixed_tolerance_standard.md) MERE/MARE 口径为唯一通过依据。本报告精度项实测值由 ${实测值采集方式及脚本路径} 采集，不采信开发者产物自述结论。
 >
 > **v${版本}（${日期}）**：${报告版本说明，如复验背景、用例数变化等}。
 
@@ -58,7 +58,7 @@ ${无（N/N 通过；expect_error 用例均按预期抛错）。/ 列出失败�
 
 ## 精度说明
 
-> 权威口径（[生态算子开源精度标准](https://gitcode.com/cann/opbase/blob/master/docs/zh/ops_precision_standard/experimental_standard.md)，唯一通过依据）：MERE = avg(|actual−golden|/(|golden|+1e-7))，MARE = max(同式)，按「采样点」语义计算；通过条件 **MERE < Threshold 且 MARE < 10×Threshold**，Threshold：fp16=2^-10、bf16=2^-7、fp32=2^-13。
+> 权威口径（[生态算子开源精度标准](https://gitcode.com/cann/opbase/blob/master/docs/zh/ops_precision_standard/mixed_tolerance_standard.md)，唯一通过依据）：MERE = avg(|actual−golden|/(|golden|+1e-7))，MARE = max(同式)，按「采样点」语义计算；通过条件 **MERE < Threshold 且 MARE < 10×Threshold**，Threshold：fp16=2^-10、bf16=2^-7、fp32=2^-13。
 
 | 输出张量 | dtype | 判定指标 | 阈值（MERE / MARE） | 最差用例 | 实测值（采样口径） | 权威源出处 | 结论 |
 |----------|-------|----------|------------------------|----------|--------------------|------------|------|
