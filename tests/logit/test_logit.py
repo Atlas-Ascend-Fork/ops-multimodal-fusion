@@ -60,9 +60,8 @@ SHAPES = [
 DTYPES = [torch.float32, torch.float16]
 
 # eps attribute coverage:
-# None to useEps_ false no clamping branch
-# 1e-6 to useEps_ true narrow clamping 1e-6 1-1e-6
-# 1e-1 to useEps_ true wide clamping 0.1 0.9
+# None disables clamping.
+# 1e-6 and 1e-1 exercise narrow and wide margins.
 EPS_VALUES = [None, 1e-6, 1e-1]
 
 
@@ -88,3 +87,16 @@ def test_logit_operator(shape, dtype, eps):
     assert torch.allclose(result, expected, rtol=1e-2, atol=1e-2),\
         f"Logit failed for shape {shape}, dtype {dtype}, eps {eps}. " \
         f"Max diff: {torch.max(torch.abs(result - expected)):.6f}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+@pytest.mark.parametrize("eps", [None, 0., 1e-6, 0.125, 0.6])
+def test_logit_clamp_boundaries(dtype, eps):
+    info = torch.finfo(dtype)
+    x = torch.tensor([-torch.inf, -info.max, -1., -0., 0., info.tiny * info.eps,
+                      0.5, 1., 2., info.max, torch.inf, torch.nan], dtype=dtype)
+    actual = torch.ops.ops_multimodal_fusion.logit(x.npu(), eps).cpu()
+    expected = torch.logit(x, eps=eps)
+    torch.testing.assert_close(actual, expected, rtol=1e-3 if dtype == torch.float16 else 1e-5,
+                               atol=0, equal_nan=True)
