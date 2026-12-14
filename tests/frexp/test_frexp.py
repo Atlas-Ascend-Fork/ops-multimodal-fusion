@@ -286,3 +286,18 @@ def test_frexp_non_contiguous_input(dtype):
 
     mantissa, exponent = torch.ops.ops_multimodal_fusion.frexp(x.npu())
     _check_frexp_invariant(x.contiguous(), mantissa.cpu(), exponent.cpu())
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_frexp_finite_boundaries(dtype):
+    info = torch.finfo(dtype)
+    x = torch.tensor([info.max, info.max / 2, info.tiny, info.tiny * info.eps,
+                      info.tiny / 2, 0., 1.], dtype=dtype)
+    x = torch.cat((x, -x))
+    m, e = torch.ops.ops_multimodal_fusion.frexp(x.npu())
+    expected_m, expected_e = torch.frexp(x)
+    actual_m = m.cpu()
+    assert torch.equal(actual_m, expected_m)
+    assert torch.equal(actual_m.signbit(), expected_m.signbit())
+    assert torch.equal(e.cpu(), expected_e)
