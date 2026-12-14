@@ -44,3 +44,7 @@ message(STATUS "Bisheng compiler path: ${BISHENG}")
 set(CMAKE_C_COMPILER ${BISHENG})
 set(CMAKE_CXX_COMPILER ${BISHENG})
 set(CMAKE_LINKER ${BISHENG})
+
+# CMake's linker-generated depfiles pass --dependency-file, which cce-ld
+# does not support. Keep dependency tracking in CMake for Bisheng links.
+set(CMAKE_LINK_DEPENDS_USE_LINKER FALSE)
