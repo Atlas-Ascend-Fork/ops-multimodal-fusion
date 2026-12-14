@@ -229,3 +229,16 @@ def test_angle_rejects_unsupported_dtype():
     xs = torch.tensor([1.0, -1.0], dtype=torch.float64).npu()
     with pytest.raises(RuntimeError, match="angle"):
         torch.ops.ops_multimodal_fusion.angle(xs)
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_angle_extreme_real_values(dtype):
+    limits = torch.finfo(dtype)
+    inputs = torch.tensor([
+        -limits.max, limits.max, -limits.tiny, -limits.tiny / 2,
+        -limits.tiny / 32, limits.tiny / 2, -0.0, 0.0,
+        float("-inf"), float("inf"), float("nan"), -float("nan"),
+    ], dtype=dtype)
+    result = torch.ops.ops_multimodal_fusion.angle(inputs.npu()).cpu()
+    torch.testing.assert_close(result, torch.angle(inputs), atol=0, rtol=0, equal_nan=True)
