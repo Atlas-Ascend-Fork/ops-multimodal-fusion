@@ -127,3 +127,12 @@ def test_erfcx_saturation(tag, builder):
             f"Erfcx finite-part mismatch for {tag}. "
             f"Max abs diff: {torch.max(torch.abs(result[finite] - expected[finite])):.3e}"
         )
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+def test_erfcx_positive_tail_and_infinities():
+    x = torch.tensor([0.46875, 4., 1e4, 1e8, 1e20, torch.finfo(torch.float32).max,
+                      torch.inf, -torch.inf, torch.nan], dtype=torch.float32)
+    expected = torch.special.erfcx(x.double()).float()
+    actual = torch.ops.ops_multimodal_fusion.erfcx(x.npu()).cpu()
+    torch.testing.assert_close(actual, expected, rtol=1e-5, atol=0, equal_nan=True)
