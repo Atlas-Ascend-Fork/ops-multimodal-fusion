@@ -137,3 +137,29 @@ def test_layer_norm_operator(rows, hidden_size, dtype, eps):
     assert torch.allclose(result, expected, rtol=rtol, atol=atol),\
         f"LayerNorm failed for shape ({rows}, {hidden_size}), dtype {dtype}. " \
         f"Max diff: {torch.max(torch.abs(result - expected)):.6f}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_layer_norm_non_contiguous_input(dtype):
+    """非连续 x/gamma/beta：输出按连续布局写回，逻辑值必须与连续参考一致。"""
+    rows, hidden_size = 64, 128
+    x = torch.randn(hidden_size, rows, dtype=dtype).t()
+    gamma = torch.randn(2 * hidden_size, dtype=dtype)[::2]
+    beta = torch.randn(2 * hidden_size, dtype=dtype)[::2]
+    assert not x.is_contiguous()
+    assert not gamma.is_contiguous()
+    assert not beta.is_contiguous()
+
+    expected = F.layer_norm(
+        x.contiguous(), [hidden_size], gamma.contiguous(), beta.contiguous(), eps=1e-6
+    )
+    result = torch.ops.ops_multimodal_fusion.layer_norm(
+        x.npu(), gamma.npu(), beta.npu(), 1e-6
+    ).cpu()
+
+    rtol = 5e-2 if dtype == torch.float16 else 1e-3
+    atol = 1e-2 if dtype == torch.float16 else 1e-4
+    assert torch.allclose(result, expected, rtol=rtol, atol=atol),\
+        f"non-contiguous LayerNorm mismatch: max diff " \
+        f"{torch.max(torch.abs(result - expected)):.6f}"
