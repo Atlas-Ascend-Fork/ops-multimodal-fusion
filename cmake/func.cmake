@@ -122,4 +122,16 @@ function(add_op_library)
     if(COMPILE_DEFS)
         target_compile_definitions(${TARGET_NAME} PRIVATE ${COMPILE_DEFS})
     endif()
+
+    # Sources are collected from op subdirectories, and the Makefile/Ninja
+    # generators do not treat PRE_BUILD as a separate pre-compile phase (only
+    # Visual Studio does; elsewhere it maps to PRE_LINK), so relying on it lets
+    # the compiler write .o.d before the object directory exists. Create every
+    # object directory at configure time instead: configure always runs before
+    # the first build, for every generator.
+    foreach(SRC ${ALL_SOURCES})
+        file(RELATIVE_PATH REL_SRC ${CMAKE_SOURCE_DIR} ${SRC})
+        get_filename_component(REL_DIR ${REL_SRC} DIRECTORY)
+        file(MAKE_DIRECTORY ${CMAKE_BINARY_DIR}/CMakeFiles/${TARGET_NAME}.dir/${REL_DIR})
+    endforeach()
 endfunction()
