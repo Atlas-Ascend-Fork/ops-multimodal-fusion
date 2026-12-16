@@ -75,15 +75,23 @@ inline DynamicQuantLaunchConfig CalcDynamicQuantTiling(
     uint32_t rowNum, uint32_t rowLen,
     bool hasSmooth, uint32_t groupNum, bool isSymmetrical)
 {
+    if (rowLen == 0) {
+        throw std::invalid_argument("DynamicQuantHost: rowLen must be positive");
+    }
     // --- (a) Get platform info ---
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
+    if (ascendcPlatform == nullptr) {
+        throw std::runtime_error("DynamicQuantHost: failed to get platform instance");
+    }
     uint64_t ubSize = 0;
     ascendcPlatform->GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
     uint32_t vectorCoreNum = ascendcPlatform->GetCoreNumAiv();
 
-    if (vectorCoreNum == 0 || ubSize == 0) {
+    // RESERVED_LENGTH is subtracted twice below, so ubSize must leave room for
+    // both reservations; otherwise the unsigned maxUseUbSize underflows.
+    if (vectorCoreNum == 0 || ubSize <= 2 * RESERVED_LENGTH) {
         throw std::runtime_error("DynamicQuantHost: failed to get platform info - "
-                                 "vectorCoreNum or ubSize is 0");
+                                 "vectorCoreNum is 0 or ubSize is too small");
     }
 
     // --- (b) CalculateCoreNum logic ---
@@ -126,6 +134,9 @@ inline DynamicQuantLaunchConfig CalcDynamicQuantTiling(
         innerLoopEle = static_cast<uint32_t>(maxUseUbSize) /
                        static_cast<uint32_t>(calcLargeBuf) /
                        FLOAT_NUM_ONE_RPT * FLOAT_NUM_ONE_RPT;
+        if (innerLoopEle == 0) {
+            throw std::runtime_error("DynamicQuantHost: innerLoopEle is 0, UB budget too small");
+        }
         innerLoopTimes = rowLen / innerLoopEle;
         innerLoopTail  = rowLen % innerLoopEle;
         multiRowNumHeadCore = std::min({COMPARE_INT, ONE, rowPerHeadCore});

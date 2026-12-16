@@ -110,3 +110,12 @@ def test_dynamic_quant(shape, dtype, symmetric):
         assert diff.max() <= 1,\
             f"Quantized y mismatch for shape {shape}, dtype {dtype}. " \
             f"Max diff: {diff.max()}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU not available")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_dynamic_quant_empty_last_dim(dtype):
+    """空尾轴必须在 numel()/rowLen 之前报错，而不是有符号除零 SIGFPE。"""
+    x = torch.empty((3, 0), dtype=dtype, device="npu")
+    with pytest.raises(RuntimeError, match="last dimension must be positive"):
+        torch.ops.ops_multimodal_fusion.dynamic_quant(x, True)
