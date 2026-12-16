@@ -6129,6 +6129,22 @@ torch.ops.ops_multimodal_fusion.zeta(Tensor x, Tensor q) -> Tensor
 - 测试文件：`tests/zeta/test_zeta.py`
 
 ---
+### 2.131 addmv
+
+计算矩阵与向量的乘积，再与输入偏置按系数相加。
+
+参见 [addmv 算子文档](operators/addmv.md)。
+
+---
+
+### 2.132 c2_lars
+
+根据参数张量与梯度的 L2 范数重标定学习率，输出标量学习率。
+
+参见 [c2_lars 算子文档](operators/c2_lars.md)。
+
+---
+
 ## 3. 算子目录结构
 
 每个算子的典型目录结构如下：
