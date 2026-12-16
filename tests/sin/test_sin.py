@@ -76,3 +76,36 @@ def test_sin_operator(kind, arg1, arg2):
 
     assert torch.allclose(result, expected, rtol=1e-2, atol=1e-2),\
         f"Sin failed for {label}. Max diff: {torch.max(torch.abs(result - expected)):.6f}"
+
+
+EMPTY_SHAPES = [(0,), (0, 3)]
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("shape", EMPTY_SHAPES)
+@pytest.mark.parametrize("dtype", RANDN_DTYPES)
+def test_sin_empty_tensor(shape, dtype):
+    """Empty inputs must return an empty tensor instead of dividing by zero."""
+    x = torch.empty(shape, dtype=dtype)
+    result = torch.ops.ops_multimodal_fusion.sin(x.npu()).cpu()
+    assert tuple(result.shape) == shape
+    assert result.dtype == dtype
+    assert result.numel() == 0
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", RANDN_DTYPES)
+def test_sin_non_contiguous_view(dtype):
+    """Strided views must produce the same logical result as a contiguous copy.
+
+    Build the view on the NPU: moving a CPU strided view to NPU materializes a
+    contiguous copy, so the non-contiguous layout would never cross the op boundary.
+    """
+    base = torch.randn(8, 8, dtype=dtype).npu()
+    x = base[:, ::2]
+    assert not x.is_contiguous()
+    expected = torch.sin(x.cpu())
+    result = torch.ops.ops_multimodal_fusion.sin(x).cpu()
+    assert torch.allclose(result, expected, rtol=1e-2, atol=1e-2),\
+        f"Sin failed for non-contiguous view, dtype {dtype}. " \
+        f"Max diff: {torch.max(torch.abs(result - expected)):.6f}"

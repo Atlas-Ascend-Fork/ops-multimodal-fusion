@@ -100,3 +100,36 @@ def test_logit_clamp_boundaries(dtype, eps):
     expected = torch.logit(x, eps=eps)
     torch.testing.assert_close(actual, expected, rtol=1e-3 if dtype == torch.float16 else 1e-5,
                                atol=0, equal_nan=True)
+
+
+EMPTY_SHAPES = [(0,), (0, 3)]
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("shape", EMPTY_SHAPES)
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_logit_empty_tensor(shape, dtype):
+    """Empty inputs must return an empty tensor instead of dividing by zero."""
+    x = torch.empty(shape, dtype=dtype)
+    result = torch.ops.ops_multimodal_fusion.logit(x.npu()).cpu()
+    assert tuple(result.shape) == shape
+    assert result.dtype == dtype
+    assert result.numel() == 0
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_logit_non_contiguous_view(dtype):
+    """Strided views must be materialized before reading the raw data pointer.
+
+    Build the view on the NPU: moving a CPU strided view to NPU materializes a
+    contiguous copy, so the non-contiguous layout would never cross the op boundary.
+    """
+    base = torch.rand(8, 8, dtype=dtype).clamp(min=0.05, max=0.95).npu()
+    x = base[:, ::2]
+    assert not x.is_contiguous()
+    expected = torch.logit(x.cpu())
+    result = torch.ops.ops_multimodal_fusion.logit(x).cpu()
+    assert torch.allclose(result, expected, rtol=1e-2, atol=1e-2),\
+        f"Logit failed for non-contiguous view, dtype {dtype}. " \
+        f"Max diff: {torch.max(torch.abs(result - expected)):.6f}"
