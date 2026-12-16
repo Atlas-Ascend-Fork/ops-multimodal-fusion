@@ -104,3 +104,31 @@ def test_abs_empty_tensor(shape, dtype):
     assert result_npu.dtype == dtype
     assert result_npu.numel() == 0
     assert torch.equal(result_npu.cpu(), torch.abs(a))
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+@pytest.mark.parametrize("view_kind", ["slice", "expanded", "transpose"])
+def test_abs_noncontiguous_views(dtype, view_kind):
+    """Strided and expanded views must preserve their logical values."""
+    base = (
+        torch.tensor([-1.0, -2.0, -3.0, -4.0, -5.0, -6.0, -7.0, -8.0], dtype=dtype)
+        .reshape(2, 4)
+        .npu()
+    )
+    if view_kind == "slice":
+        x = base[:, ::2]
+    elif view_kind == "expanded":
+        # Keep spare storage behind the single row so flat kernel reads remain in-bounds.
+        x = base.reshape(-1)[:4].reshape(1, 4).expand(2, 4)
+    else:
+        x = base.transpose(0, 1)
+
+    expected = torch.abs(x.cpu())
+    result = torch.ops.ops_multimodal_fusion.abs(x).cpu()
+    control = torch.ops.ops_multimodal_fusion.abs(x.contiguous()).cpu()
+
+    assert torch.equal(control, expected)
+    assert torch.equal(result, expected), (
+        f"Abs changed logical values for input stride {x.stride()}: {result} != {expected}"
+    )
