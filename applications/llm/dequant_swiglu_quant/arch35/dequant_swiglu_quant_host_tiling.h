@@ -285,6 +285,10 @@ inline LaunchConfig CalcNotFullLoadTiling(const TilingInput &in)
         ubFactorDimy = ySize;
     }
 
+    if (ubFactorDimy <= 0) {
+        throw std::runtime_error("dequant_swiglu_quant: ubFactorDimy is non-positive, UB budget too small");
+    }
+
     if (ubFactorDimy > outDimy) {
         int64_t numPerBlock = isFp4 ? BLOCK_SIZE * 2 : BLOCK_SIZE;
         ubFactorDimy = CeilDiv(outDimy, numPerBlock) * numPerBlock;
@@ -356,6 +360,9 @@ inline LaunchConfig CalcTiling(const TilingInput &in)
 inline TilingInput BuildDefaultInput()
 {
     auto ascendcPlatform = platform_ascendc::PlatformAscendCManager::GetInstance();
+    if (ascendcPlatform == nullptr) {
+        throw std::runtime_error("dequant_swiglu_quant: failed to get platform instance");
+    }
     uint64_t ubSize = 0;
     ascendcPlatform->GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubSize);
     uint32_t totalCore = ascendcPlatform->GetCoreNumAiv();
