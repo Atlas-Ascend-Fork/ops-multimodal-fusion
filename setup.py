@@ -143,6 +143,7 @@ class CMakeBuildCommand(Command):
         build_temp = os.path.join(os.getcwd(), 'build')
         cmake_config_command = ['cmake', '-S', os.getcwd(), '-B', build_temp,
                                 '-DCMAKE_BUILD_TYPE=Release',
+                                f'-DPython3_EXECUTABLE={sys.executable}',
                                 f'-DTorch_DIR={torch_dir}',
                                 f'-DTORCH_NPU_PATH={torch_npu_path}',
                                 f'-DNPU_ARCH={npu_arch}',
