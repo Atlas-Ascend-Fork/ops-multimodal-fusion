@@ -37,15 +37,16 @@ def test_${op_name}_interface():
     assert result.device.type == 'npu'
 ```
 
-#### 2. 精度测试
+#### 2. 数值冒烟测试
 
-将 NPU 计算结果与 CPU 参考实现对比：
+以下模板和完整示例用 `torch.allclose` 将 NPU 输出与 CPU 参考结果作基础功能检查。
+提交精度验收报告时，请按[精度验收报告模版](./precision_acceptance_template.md)中引用的标准计算 MERE 和 MARE，按数据类型选取阈值 `T`，要求 `MERE < T` 且 `MARE < 10 × T`。
 
 ```python
 @pytest.mark.parametrize("shape", [(32, 64), (128, 256), (1024, 1024)])
 @pytest.mark.parametrize("dtype", [torch.float32, torch.float16])
 def test_${op_name}_accuracy(shape, dtype):
-    """精度测试：与 CPU 参考实现对比"""
+    """数值冒烟测试，对比 CPU 参考实现"""
     import torch
     import torch_npu
     import ops_multimodal_fusion
@@ -102,7 +103,7 @@ class TestAbs:
     ])
     @pytest.mark.parametrize("dtype", [torch.float32, torch.float16])
     def test_abs_accuracy(self, shape, dtype):
-        """精度测试：与 CPU 参考实现对比"""
+        """数值冒烟测试，对比 CPU 参考实现"""
         # 创建测试数据
         x = torch.randn(shape, dtype=dtype)
         x_npu = x.npu()
@@ -155,7 +156,7 @@ class Test${OpName}:
         # 接口测试
     
     def test_accuracy(self):
-        # 精度测试
+        # 数值冒烟测试
     
     def test_boundary(self):
         # 边界测试
@@ -206,7 +207,7 @@ pytest tests/ -v -s
 ## 测试最佳实践
 
 1. **接口测试**：验证算子可调用，输出形状正确
-2. **精度测试**：使用参数化覆盖多种 shape 和 dtype
+2. **数值冒烟测试**使用参数化覆盖多种 shape 和 dtype
 3. **边界测试**：测试特殊值（零、负数、极大/极小值）
 4. **性能测试**：可选，测量算子执行时间
 

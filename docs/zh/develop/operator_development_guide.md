@@ -106,7 +106,7 @@ add_sources()
 
 ## 测试文件
 
-参见 [测试编写指南](test_writing_guide.md)。
+参见 [测试编写指南](test_writing_guide.md)。以下 `torch.allclose` 示例用于数值冒烟测试，正式精度验收按[精度验收报告模版](./precision_acceptance_template.md)中的 MERE 和 MARE 条件执行。
 
 **测试文件结构**：
 
@@ -125,7 +125,7 @@ def test_${op_name}_interface():
     assert result.shape == x.shape
 
 def test_${op_name}_accuracy():
-    """精度测试：与 CPU 参考实现对比"""
+    """数值冒烟测试，对比 CPU 参考实现"""
     x = torch.randn(32, 64)
     x_npu = x.npu()
     
