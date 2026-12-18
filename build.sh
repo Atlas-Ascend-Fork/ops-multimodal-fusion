@@ -181,7 +181,7 @@ parse_filelist() {
 
 build_wheel() {
     echo "Installing build dependencies..."
-    pip install -r requirements.txt
+    python3 -m pip install -r requirements.txt
 
     echo "Building the wheel..."
     python3 setup.py clean
