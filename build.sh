@@ -7,6 +7,7 @@
 # INCLUDING BUT NOT LIMITED TO NON-INFRINGEMENT, MERCHANTABILITY, OR FITNESS FOR A PARTICULAR PURPOSE.
 # See LICENSE in the root of the software repository for the full text of the License.
 set -e
+CALLER_DIR="$PWD"
 cd "$(dirname "$0")"
 
 PACKAGE_DIR="ops_multimodal_fusion"
@@ -242,6 +243,9 @@ while [[ $# -gt 0 ]]; do
                 echo "ERROR: --filelist= requires a non-empty file path" >&2
                 usage >&2
                 exit 1
+            fi
+            if [[ "$FILELIST" != /* ]]; then
+                FILELIST="$CALLER_DIR/$FILELIST"
             fi
             shift
             ;;
