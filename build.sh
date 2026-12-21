@@ -45,7 +45,11 @@ Usage:
   $0 -h | --help                    Show this help.
 
 Available ops:
-$(find applications -mindepth 2 -maxdepth 3 -type d 2>/dev/null | grep -E 'applications/[^/]+/(ops/)?[^/]+$' | grep -v '/ops$' | sed 's|applications/[^/]*/|  |; s|^  ops/||' | sort)
+$(for arch_dir in applications/*/*/arch{22,35} applications/*/ops/*/arch{22,35}; do
+    [[ -d "$arch_dir" ]] || continue
+    op_dir="${arch_dir%/*}"
+    printf '  %s\n' "${op_dir##*/}"
+done | sort -u)
 EOF
 }
 
