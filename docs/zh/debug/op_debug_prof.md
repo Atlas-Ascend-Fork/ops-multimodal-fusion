@@ -33,8 +33,11 @@ CANN 提供了多种日志级别，可通过环境变量配置：
 # 设置日志级别
 export ASCEND_GLOBAL_LOG_LEVEL=3  # 0-debug, 1-info, 2-warning, 3-error
 
-# 设置日志路径
+# 关闭事件日志（0-关闭, 1-开启）
 export ASCEND_GLOBAL_EVENT_ENABLE=0
+
+# 设置日志输出路径（需确保目录已存在）
+export ASCEND_PROCESS_LOG_PATH=./ascend_logs
 ```
 
 ### Python 调试
