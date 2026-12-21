@@ -587,8 +587,8 @@ def _points_in_boxes_part_py(points, boxes):
     result = torch.zeros((batch, m, n), dtype=torch.int32, device=points.device)
 
     for b in range(batch):
-        for m in range(m):
-            x, y, z, dx, dy, dz, yaw = boxes[b, m]
+        for mi in range(m):
+            x, y, z, dx, dy, dz, yaw = boxes[b, mi]
             cos_y = torch.cos(yaw)
             sin_y = torch.sin(yaw)
             # 将点转到框的局部坐标
@@ -599,7 +599,7 @@ def _points_in_boxes_part_py(points, boxes):
             ly = -px * sin_y + py * cos_y
             lz = pz
             mask = (lx.abs() <= dx / 2) & (ly.abs() <= dy / 2) & (lz.abs() <= dz / 2)
-            result[b, m] = mask.to(torch.int32)
+            result[b, mi] = mask.to(torch.int32)
 
     return result
 
