@@ -12,7 +12,7 @@ build.sh 是 ops-multimodal-fusion 项目的构建脚本，位于项目根目录
 
 ```bash
 # 配置 CANN 环境变量（默认路径安装）
-source /usr/local/Ascend/ascend-toolkit/set_env.sh
+source /usr/local/Ascend/cann/set_env.sh
 
 # 验证环境变量
 echo $ASCEND_HOME_PATH
