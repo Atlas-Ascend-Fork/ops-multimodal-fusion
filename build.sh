@@ -137,7 +137,6 @@ parse_filelist() {
         else
             # Global common file (build.sh, CMakeLists.txt, etc.) — one op per arch to verify the flow.
             _global=1
-            break
         fi
     done < "$file"
 
@@ -145,15 +144,16 @@ parse_filelist() {
           ${#ARCH22_OPS[@]} -eq 0 && ${#ARCH35_OPS[@]} -eq 0 ) ]]; then
         TOUCHED_ARCH22=1
         TOUCHED_ARCH35=1
-        ARCH22_OPS=()
-        ARCH35_OPS=()
+        local -a _fallback22=() _fallback35=()
         local _d
         for _d in applications/*/*/*/ applications/*/*/; do
             _op="$(basename "$_d")"
-            [[ -d "${_d}arch22" && ${#ARCH22_OPS[@]} -eq 0 ]] && ARCH22_OPS+=("$_op")
-            [[ -d "${_d}arch35" && ${#ARCH35_OPS[@]} -eq 0 ]] && ARCH35_OPS+=("$_op")
-            [[ ${#ARCH22_OPS[@]} -gt 0 && ${#ARCH35_OPS[@]} -gt 0 ]] && break
+            [[ -d "${_d}arch22" && ${#_fallback22[@]} -eq 0 ]] && _fallback22+=("$_op")
+            [[ -d "${_d}arch35" && ${#_fallback35[@]} -eq 0 ]] && _fallback35+=("$_op")
+            [[ ${#_fallback22[@]} -gt 0 && ${#_fallback35[@]} -gt 0 ]] && break
         done
+        ARCH22_OPS+=("${_fallback22[@]}")
+        ARCH35_OPS+=("${_fallback35[@]}")
     fi
 
     # Deduplicate.
