@@ -216,7 +216,12 @@ def get_kitti_image_info(path,
         image_info['image_path'] = get_image_path(
             idx, path, training, relative_path, exist_check=False)
         if with_imageshape:
-            image_info['image_shape'] = np.array([375, 1242], dtype=np.int32)
+            img_path = image_info['image_path']
+            if relative_path:
+                img_path = str(root_path / img_path)
+            with Image.open(img_path) as img:
+                w, h = img.size
+            image_info['image_shape'] = np.array((h, w), dtype=np.int32)
         if label_info:
             label_path = get_label_path(idx, path, training, relative_path)
             if relative_path:
