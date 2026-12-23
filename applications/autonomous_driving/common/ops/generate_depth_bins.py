@@ -19,6 +19,8 @@ generate_depth_bins
 兼容性：
     - 兼容 PyTorch 2.0.1（不使用 torch.library.custom_op）
     - 使用 torch.library.Library 的 define/impl 机制注册
+    - Meta/FakeTensor 形状推导仅支持 UD/LID；SLIDING 的 bin 数 T 依赖
+      depth_range 的运行时数值，Meta 阶段显式抛出 NotImplementedError
 
 功能：
     根据给定深度范围与离散策略，生成深度 bins 的定义结果。
@@ -161,7 +163,7 @@ _lib_impl.impl("generate_depth_bins", _generate_depth_bins_impl)
 
 
 # ============================================================
-# 3) Meta 实现（用于 shape 推导/编译/某些加速场景）
+# 3) Meta 实现（用于 shape 推导/编译/某些加速场景；SLIDING 模式不支持 Meta/FakeTensor）
 # ============================================================
 def _generate_depth_bins_meta(
     depth_range: torch.Tensor,
@@ -174,14 +176,19 @@ def _generate_depth_bins_meta(
 
     if mode in (0, 1):
         if num_bins <= 0:
-            num_bins = 1
+            raise ValueError("num_bins must be positive for UD/LID mode")
         return torch.empty((num_bins,), device="meta", dtype=dtype)
 
     if mode == 2:
-        # Meta 阶段无法可靠根据 item() 推真实 T，这里给保守占位形状
-        return torch.empty((1, 2), device="meta", dtype=dtype)
+        # SLIDING 的 bin 数 T 由 depth_range 的运行时数值决定，Meta/FakeTensor
+        # 阶段拿不到这些数值，不能用固定 (1, 2) 冒充真实形状。
+        raise NotImplementedError(
+            "generate_depth_bins: Meta/FakeTensor shape inference does not "
+            "support SLIDING mode (mode=2) because the number of bins depends "
+            "on depth_range values; use eager execution instead"
+        )
 
-    return torch.empty((1,), device="meta", dtype=dtype)
+    raise ValueError(f"Unsupported depth binning mode code: {mode}")
 
 
 _lib_meta = Library("fusionrepo", "IMPL", "Meta")
