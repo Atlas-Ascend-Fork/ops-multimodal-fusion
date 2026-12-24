@@ -1,5 +1,7 @@
 # ops-multimodal-fusion
 
+简体中文 | [English](./README_en.md)
+
 基于 AscendC 的 PyTorch 自定义算子库，使用 fast kernel launch（`<<<>>>` 直调）方式实现高性能 NPU 算子，编译为 Python wheel 包供直接安装使用。
 
 ## 版本配套
@@ -29,6 +31,7 @@
     # 安装命令
     ./Ascend-cann-toolkit_${cann_version}_linux-${arch}.run --install --force --install-path=${install_path}
     ```
+
     - `${cann_version}`：表示安装包版本号，此处为 `9.0.0`。
     - `${arch}`：表示 CPU 架构，如 `aarch64`、`x86_64`。
     - `${install_path}`：表示指定安装路径，默认安装在 `/usr/local/Ascend` 目录。
@@ -43,6 +46,7 @@
     # 安装命令
     ./Ascend-cann-${soc_name}-ops_${cann_version}_linux-${arch}.run --install --force --install-path=${install_path}
     ```
+
     - `${soc_name}`：表示 NPU 产品型号名称，请根据实际硬件选择，如 `950`、`910b` 等。
 
 3. **配置环境变量**
