@@ -85,7 +85,7 @@
 | lstm_cell | `torch.ops.ops_multimodal_fusion.lstm_cell(Tensor input, Tensor hx, Tensor cx, Tensor weight_ih, Tensor weight_hh, Tensor? bias_ih=None, Tensor? bias_hh=None) -> (Tensor hy, Tensor cy)` | - | - | ✓ |
 | make_per_tensor_quantized | `torch.ops.ops_multimodal_fusion.make_per_tensor_quantized(Tensor x, float scale, int zero_point) -> Tensor` | - | - | ✓ |
 | matrix_exp_util | `torch.ops.ops_multimodal_fusion.matrix_exp_util(Tensor input, Tensor coefficients) -> Tensor` | - | - | ✓ |
-| max | `torch.ops.ops_multimodal_fusion.max_dim(Tensor x, int dim, bool keepdim) -> (Tensor values, Tensor indices)` | - | - | ✓ |
+| max_dim | `torch.ops.ops_multimodal_fusion.max_dim(Tensor x, int dim, bool keepdim) -> (Tensor values, Tensor indices)` | - | - | ✓ |
 | max_unpool2d | `torch.ops.ops_multimodal_fusion.max_unpool2d(Tensor input, Tensor indices, int[2] kernel_size, int[2] stride, int[2] padding, int[2] output_size) -> Tensor` | - | - | ✓ |
 | max_unpool3d | `torch.ops.ops_multimodal_fusion.max_unpool3d(Tensor input, Tensor indices, int[3] kernel_size, int[] stride, int[] padding, int[] output_size) -> Tensor` | - | - | ✓ |
 | mean | `torch.ops.ops_multimodal_fusion.mean(Tensor x, int dim, bool keepdim) -> Tensor` | - | - | ✓ |
@@ -109,6 +109,7 @@
 | polygamma | `torch.ops.ops_multimodal_fusion.polygamma(Tensor x, int n) -> Tensor` | - | - | ✓ |
 | put | `torch.ops.ops_multimodal_fusion.put(Tensor self, Tensor index, Tensor source, bool accumulate=False) -> Tensor` | - | - | ✓ |
 | quantized_relu | `torch.ops.ops_multimodal_fusion.quantized_relu(Tensor x, int zero_point) -> Tensor` | - | - | ✓ |
+| reg_rulebook | `torch.ops.ops_multimodal_fusion.reg_rulebook(Tensor indices, int d_out, int h_out, int w_out, int kz, int kh, int kw, int st0, int st1, int st2, int pd0, int pd1, int pd2, int dl0, int dl1, int dl2, int transposed = 0) -> Tensor` | - | - | ✓ |
 | rms_norm_gated | `torch.ops.ops_multimodal_fusion.rms_norm_gated(Tensor hidden_states, Tensor gate, Tensor gamma, float epsilon=1e-6) -> Tensor` | - | - | ✓ |
 | rsqrt | `torch.ops.ops_multimodal_fusion.rsqrt(Tensor x) -> Tensor` | - | - | ✓ |
 | scaled_modified_bessel_k0 | `torch.ops.ops_multimodal_fusion.scaled_modified_bessel_k0(Tensor x) -> Tensor` | - | - | ✓ |
@@ -123,11 +124,14 @@
 | sin | `torch.ops.ops_multimodal_fusion.sin(Tensor x) -> Tensor` | - | - | ✓ |
 | sinc | `torch.ops.ops_multimodal_fusion.sinc(Tensor x) -> Tensor` | - | - | ✓ |
 | sparse_binary_intersect | `torch.ops.ops_multimodal_fusion.sparse_binary_intersect(Tensor indices_a, Tensor values_a, Tensor indices_b, Tensor values_b) -> Tensor[]` | - | - | ✓ |
+| sparse_conv_reg | `torch.ops.ops_multimodal_fusion.sparse_conv_reg(Tensor features, Tensor indices, int d_out, int h_out, int w_out, Tensor weight, Tensor? bias, int kz = 3, int kh = 3, int kw = 3, int st0 = 2, int st1 = 2, int st2 = 2, int pd0 = 1, int pd1 = 1, int pd2 = 1, int dl0 = 1, int dl1 = 1, int dl2 = 1) -> (Tensor, Tensor)` | - | - | ✓ |
+| sparse_conv_reg_dbg | `torch.ops.ops_multimodal_fusion.sparse_conv_reg_dbg(Tensor features, Tensor indices, int d_out, int h_out, int w_out, Tensor weight, int kz = 3, int kh = 3, int kw = 3, int st0 = 2, int st1 = 2, int st2 = 2, int pd0 = 1, int pd1 = 1, int pd2 = 1, int dl0 = 1, int dl1 = 1, int dl2 = 1) -> (Tensor, Tensor, Tensor, Tensor, Tensor)` | - | - | ✓ |
+| sparse_conv_subm | `torch.ops.ops_multimodal_fusion.sparse_conv_subm(Tensor features, Tensor indices, int d, int h, int w, Tensor weight, Tensor? bias, int kz = 3, int kh = 3, int kw = 3, int dl0 = 1, int dl1 = 1, int dl2 = 1, int cache_token = 0, int batch_size = 0) -> (Tensor, Tensor)` | - | - | ✓ |
 | sparse_mask_intersection | `torch.ops.ops_multimodal_fusion.sparse_mask_intersection(Tensor source, Tensor mask_indices) -> Tensor` | - | - | ✓ |
 | sparse_mask_projection | `torch.ops.ops_multimodal_fusion.sparse_mask_projection(Tensor sparse_indices, Tensor sparse_values, Tensor mask_indices) -> Tensor` | - | - | ✓ |
 | spherical_bessel_j0 | `torch.ops.ops_multimodal_fusion.spherical_bessel_j0(Tensor x) -> Tensor` | - | - | ✓ |
 | sqrt | `torch.ops.ops_multimodal_fusion.sqrt(Tensor x) -> Tensor` | - | - | ✓ |
-| subm_conv | `torch.ops.ops_multimodal_fusion.subm_conv(Tensor features, Tensor neighbor, Tensor weight, Tensor? bias) -> Tensor` | - | - | ✓ |
+| subm_rulebook | `torch.ops.ops_multimodal_fusion.subm_rulebook(Tensor indices, Tensor hash, int d, int h, int w, int kz = 3, int kh = 3, int kw = 3, int dl0 = 1, int dl1 = 1, int dl2 = 1) -> Tensor` | - | - | ✓ |
 | sum | `torch.ops.ops_multimodal_fusion.sum(Tensor x, int dim, bool keepdim) -> Tensor` | - | - | ✓ |
 | swi_glu | `torch.ops.ops_multimodal_fusion.swi_glu(Tensor x) -> Tensor` | - | - | ✓ |
 | take | `torch.ops.ops_multimodal_fusion.take(Tensor self, Tensor index) -> Tensor` | - | - | ✓ |
