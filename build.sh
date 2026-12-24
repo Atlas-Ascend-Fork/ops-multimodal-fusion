@@ -95,6 +95,7 @@ parse_filelist() {
 
     local _line _cat _op _global=0 _app_only=0
     while IFS= read -r _line || [[ -n "$_line" ]]; do
+        _line="${_line%$'\r'}"
         [[ -z "$_line" ]] && continue
         _line="${_line#./}"
 
