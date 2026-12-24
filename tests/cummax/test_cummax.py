@@ -116,7 +116,12 @@ def test_cummax_non_contiguous_input(dtype):
     x = _make_input((5, 7), dtype, 123).t()
     assert not x.is_contiguous()
 
-    actual = torch.ops.ops_multimodal_fusion.cummax(x.npu(), 1)
+    x_npu = x.npu()
+    actual = torch.ops.ops_multimodal_fusion.cummax(x_npu, 1)
+    meta_x = torch.empty_strided(x_npu.shape, x_npu.stride(), dtype=dtype, device="meta")
+    meta = torch.ops.ops_multimodal_fusion.cummax(meta_x, 1)
+    for inferred, output in zip(meta, actual):
+        assert inferred.stride() == output.stride()
     expected = torch.cummax(x, dim=1)
 
     _assert_result(actual, expected,
