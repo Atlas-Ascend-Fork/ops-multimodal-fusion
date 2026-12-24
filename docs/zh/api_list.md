@@ -26,6 +26,55 @@
 ---
 
 ## 2. 算子接口
+
+### 稀疏线性层与索引操作（950 系列）
+
+以下接口通过 `torch.ops.ops_multimodal_fusion` 调用。
+
+#### `semi_structured_linear`
+
+```python
+torch.ops.ops_multimodal_fusion.semi_structured_linear(Tensor x, Tensor w_compressed, Tensor metadata, Tensor bias, int m, int k) -> Tensor
+```
+
+计算 `x @ W.T + bias`，其中 `W` 是形状为 `[m, k]` 的 2:4 结构化稀疏权重。`x`、`w_compressed` 和 `bias` 为 `float32`，形状分别为 `[batch, k]`、`[m, k/2]` 和 `[m]`。`k` 必须能被 4 整除。`metadata` 为 `[m, k/4]` 的 `uint8` 张量，每组四个位置用低四位标出保留的两个位置，压缩值按位置从小到大存放。返回形状为 `[batch, m]` 的 `float32` 张量。
+
+[实现](../../applications/llm/semi_structured_linear/arch35/semi_structured_linear.asc) · [调用示例和测试](../../tests/semi_structured_linear/test_semi_structured_linear.py)
+
+#### `sparse_binary_intersect`
+
+```python
+torch.ops.ops_multimodal_fusion.sparse_binary_intersect(Tensor indices_a, Tensor values_a, Tensor indices_b, Tensor values_b) -> Tensor[]
+```
+
+查找两组稀疏索引的交集，并将同一索引上的值相乘。四个输入均为一维张量。两组 `int32` 索引应分别按升序排列且不重复，每组索引和值的长度相同。两组值应使用相同的 `float16` 或 `float32` 类型。返回两个一维张量，依次为交集索引和乘积，值的类型与输入相同。
+
+[实现](../../applications/llm/sparse_binary_intersect/arch35/sparse_binary_intersect.asc) · [调用示例和测试](../../tests/sparse_binary_intersect/test_sparse_binary_intersect.py)
+
+#### `sparse_mask_intersection`
+
+```python
+torch.ops.ops_multimodal_fusion.sparse_mask_intersection(Tensor source, Tensor mask_indices) -> Tensor
+```
+
+按 `mask_indices` 从一维 `source` 中取值，超出范围的位置返回零。`source` 支持 `float16` 和 `float32`，`mask_indices` 为一维 `int32` 张量。输出与 `mask_indices` 等长，类型与 `source` 一致。
+
+[实现](../../applications/llm/sparse_mask_intersection/arch35/sparse_mask_intersection.asc) · [调用示例和测试](../../tests/sparse_mask_intersection/test_sparse_mask_intersection.py)
+
+#### `sparse_mask_projection`
+
+```python
+torch.ops.ops_multimodal_fusion.sparse_mask_projection(Tensor sparse_indices, Tensor sparse_values, Tensor mask_indices) -> Tensor
+```
+
+将稀疏值投影到掩码位置。三个输入均为一维张量。`sparse_indices` 与 `mask_indices` 为 `int32`，分别按升序排列且不重复。`sparse_values` 与 `sparse_indices` 等长，支持 `float16` 和 `float32`。输出与 `mask_indices` 等长，按掩码顺序返回匹配的稀疏值，未匹配的位置填零，类型与 `sparse_values` 一致。
+
+[实现](../../applications/llm/sparse_mask_projection/arch35/sparse_mask_projection.asc) · [调用示例和测试](../../tests/sparse_mask_projection/test_sparse_mask_projection.py)
+
+### 旋转 BEV 框 IoU（950 系列）
+
+参见 [`nms_bev_iou` 接口文档](./operators/nms_bev_iou.md)，其中列出了输入框格式、返回矩阵及调用示例。
+
 ### 2.1 abs
 
 #### 接口签名
