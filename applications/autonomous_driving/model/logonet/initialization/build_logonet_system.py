@@ -201,16 +201,22 @@ def _box_iou_2d(boxes1: torch.Tensor, boxes2: torch.Tensor) -> torch.Tensor:
     if boxes1.numel() == 0 or boxes2.numel() == 0:
         return boxes1.new_zeros((boxes1.shape[0], boxes2.shape[0]))
 
-    area1 = (boxes1[:, 2] - boxes1[:, 0]).clamp(min=0) * (boxes1[:, 3] - boxes1[:, 1]).clamp(min=0)
-    area2 = (boxes2[:, 2] - boxes2[:, 0]).clamp(min=0) * (boxes2[:, 3] - boxes2[:, 1]).clamp(min=0)
+    x1_min = boxes1[:, None, 0]
+    y1_min = boxes1[:, None, 1]
+    x1_max = boxes1[:, None, 2]
+    y1_max = boxes1[:, None, 3]
+    x2_min = boxes2[None, :, 0]
+    y2_min = boxes2[None, :, 1]
+    x2_max = boxes2[None, :, 2]
+    y2_max = boxes2[None, :, 3]
 
-    lt = torch.max(boxes1[:, None, :2], boxes2[None, :, :2])
-    rb = torch.min(boxes1[:, None, 2:], boxes2[None, :, 2:])
-    wh = (rb - lt).clamp(min=0)
-    inter = wh[..., 0] * wh[..., 1]
+    overlap_w = (torch.minimum(x1_max, x2_max) - torch.maximum(x1_min, x2_min)).clamp_min(0.0)
+    overlap_h = (torch.minimum(y1_max, y2_max) - torch.maximum(y1_min, y2_min)).clamp_min(0.0)
+    overlap_area = overlap_w * overlap_h
 
-    union = area1[:, None] + area2[None, :] - inter + 1e-6
-    return inter / union
+    box1_area = (x1_max - x1_min).clamp_min(0.0) * (y1_max - y1_min).clamp_min(0.0)
+    box2_area = (x2_max - x2_min).clamp_min(0.0) * (y2_max - y2_min).clamp_min(0.0)
+    return overlap_area / (box1_area + box2_area - overlap_area + 1e-6)
 
 
 def _rotated_bev_nms(boxes: torch.Tensor, scores: torch.Tensor, iou_thr: float) -> torch.Tensor:
@@ -530,28 +536,6 @@ class LoGoNetCriterion(nn.Module):
         max_iou[best_roi_per_gt] = ious[best_roi_per_gt, gt_arange]
         return max_iou, matched_gt
 
-    @staticmethod
-    def _make_cls_targets(
-        self,
-        sampled_iou: torch.Tensor,
-        pos_mask: torch.Tensor,
-        sampled_inds: torch.Tensor
-    ) -> torch.Tensor:
-        if self.num_classes == 1 and self.cls_score_type == "roi_iou":
-            fg_mask = sampled_iou > self.cls_fg_thresh
-            bg_mask = sampled_iou < self.cls_bg_thresh
-            interval_mask = (~fg_mask) & (~bg_mask)
-            cls_targets = fg_mask.float()
-            cls_targets[interval_mask] = (
-                (sampled_iou[interval_mask] - self.cls_bg_thresh) /
-                max(self.cls_fg_thresh - self.cls_bg_thresh, 1e-6)
-            )
-            return cls_targets
-
-        cls_targets = torch.zeros((sampled_inds.numel(),), device=sampled_iou.device, dtype=sampled_iou.dtype)
-        cls_targets[pos_mask] = 1.0
-        return cls_targets
-
     def forward(
         self,
         pred_out: Dict[str, Any],
@@ -587,6 +571,27 @@ class LoGoNetCriterion(nn.Module):
             "loss_conf": loss_conf,
             "loss_reg": loss_reg
         }
+
+    def _make_cls_targets(
+        self,
+        sampled_iou: torch.Tensor,
+        pos_mask: torch.Tensor,
+        sampled_inds: torch.Tensor
+    ) -> torch.Tensor:
+        if self.num_classes == 1 and self.cls_score_type == "roi_iou":
+            fg_mask = sampled_iou > self.cls_fg_thresh
+            bg_mask = sampled_iou < self.cls_bg_thresh
+            interval_mask = (~fg_mask) & (~bg_mask)
+            cls_targets = fg_mask.float()
+            cls_targets[interval_mask] = (
+                (sampled_iou[interval_mask] - self.cls_bg_thresh) /
+                max(self.cls_fg_thresh - self.cls_bg_thresh, 1e-6)
+            )
+            return cls_targets
+
+        cls_targets = torch.zeros((sampled_inds.numel(),), device=sampled_iou.device, dtype=sampled_iou.dtype)
+        cls_targets[pos_mask] = 1.0
+        return cls_targets
 
     def _make_reg_targets(
         self,
