@@ -92,3 +92,31 @@ def test_sqrt_operator(shape, dtype):
     assert torch.allclose(result, expected, **tol),\
         f"Sqrt failed for shape {shape}, dtype {dtype}. " \
         f"Max diff: {torch.max(torch.abs(result - expected)):.6f}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_sqrt_non_contiguous_input(dtype):
+    """非连续输入：取 data_ptr 前必须先转连续，结果与连续参考一致。"""
+    lim = 64.0 if dtype == torch.float16 else 100.0
+    a = torch.empty(32, 64, dtype=dtype).uniform_(0.0, lim).t()
+    assert not a.is_contiguous()
+
+    expected = torch.sqrt(a)
+    result = torch.ops.ops_multimodal_fusion.sqrt(a.npu()).cpu()
+
+    tol = _tolerances(dtype)
+    assert torch.allclose(result, expected, **tol), (
+        f"non-contiguous Sqrt mismatch: max diff "
+        f"{torch.max(torch.abs(result - expected)):.6f}"
+    )
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+def test_sqrt_empty_input():
+    """空张量直接返回同形状空结果，不进入 tiling/内核。"""
+    a = torch.empty(0, dtype=torch.float32)
+    result = torch.ops.ops_multimodal_fusion.sqrt(a.npu()).cpu()
+
+    assert result.shape == a.shape
+    assert result.numel() == 0

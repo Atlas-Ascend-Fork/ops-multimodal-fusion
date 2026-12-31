@@ -92,3 +92,29 @@ def test_gelu_operator(shape, dtype):
     assert torch.allclose(result, expected, rtol=1e-4, atol=1e-4),\
         f"Gelu failed for shape {shape}, dtype {dtype}. " \
         f"Max diff: {torch.max(torch.abs(result - expected)):.6f}"
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+@pytest.mark.parametrize("dtype", DTYPES)
+def test_gelu_non_contiguous_input(dtype):
+    """非连续输入：取 data_ptr 前必须先转连续，结果与连续参考一致。"""
+    a = torch.randn(32, 64, dtype=dtype).t()
+    assert not a.is_contiguous()
+
+    expected = F.gelu(a, approximate='tanh')
+    result = torch.ops.ops_multimodal_fusion.gelu(a.npu()).cpu()
+
+    assert torch.allclose(result, expected, rtol=1e-4, atol=1e-4), (
+        f"non-contiguous Gelu mismatch: max diff "
+        f"{torch.max(torch.abs(result - expected)):.6f}"
+    )
+
+
+@pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
+def test_gelu_empty_input():
+    """空张量直接返回同形状空结果，不进入 tiling/内核。"""
+    a = torch.empty(0, dtype=torch.float32)
+    result = torch.ops.ops_multimodal_fusion.gelu(a.npu()).cpu()
+
+    assert result.shape == a.shape
+    assert result.numel() == 0
