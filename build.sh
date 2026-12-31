@@ -8,7 +8,7 @@
 # See LICENSE in the root of the software repository for the full text of the License.
 set -e
 CALLER_DIR="$PWD"
-cd "$(dirname "$0")"
+CDPATH= cd "$(dirname "$0")"
 
 PACKAGE_DIR="ops_multimodal_fusion"
 
