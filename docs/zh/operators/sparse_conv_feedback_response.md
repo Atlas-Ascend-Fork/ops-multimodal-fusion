@@ -126,9 +126,7 @@ transposed 0 层。前向无依赖。
 
 | 算子 | 功能 | 验证 |
 |------|------|------|
-| `reg_scatter_add` | out[inv[i]] += contrib[i] (fp32), MTE3 硬件原子 |
-(SetAtomicAdd + DataCopyPad, 官方 grid_sample 同款模式) | 3 轮压测
-max_diff=6e-6 (原子顺序噪声) |
+| `reg_scatter_add` | out[inv[i]] += contrib[i] (fp32), MTE3 硬件原子 (SetAtomicAdd + DataCopyPad, 官方 grid_sample 同款模式) | 3 轮压测 max_diff=6e-6 (原子顺序噪声) |
 
 ## 三、修复过程发现的深层问题 (记录)
 
