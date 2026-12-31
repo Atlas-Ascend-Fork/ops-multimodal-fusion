@@ -29,14 +29,14 @@ def project_box_to_image(box_cam, calib):
     x, y, z, l, w, h, ry = box_cam
 
     corners = np.array([
-        [l / 2, w / 2, 0],
-        [l / 2, -w / 2, 0],
-        [-l / 2, -w / 2, 0],
-        [-l / 2, w / 2, 0],
-        [l / 2, w / 2, -h],
-        [l / 2, -w / 2, -h],
-        [-l / 2, -w / 2, -h],
-        [-l / 2, w / 2, -h],
+        [l / 2, 0, w / 2],
+        [l / 2, 0, -w / 2],
+        [-l / 2, 0, -w / 2],
+        [-l / 2, 0, w / 2],
+        [l / 2, -h, w / 2],
+        [l / 2, -h, -w / 2],
+        [-l / 2, -h, -w / 2],
+        [-l / 2, -h, w / 2],
     ])
 
     R = np.array([
@@ -48,7 +48,7 @@ def project_box_to_image(box_cam, calib):
     corners = corners @ R.T
     corners += np.array([x, y, z])
 
-    pts_img = calib.project_rect_to_image(corners)
+    pts_img, _ = calib.rect_to_img(corners)
 
     x1, y1 = pts_img.min(axis=0)
     x2, y2 = pts_img.max(axis=0)
