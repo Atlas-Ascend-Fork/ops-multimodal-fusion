@@ -287,7 +287,7 @@ def _npu_sparse_indice_conv(features, filters, indice_pairs,
         in_idx = indice_pairs[k_tap, 0, :n].long()
         out_idx = indice_pairs[k_tap, 1, :n].long()
         gathered = features[in_idx]
-        conv_out = torch.mm(gathered, filters_reshaped[k])
+        conv_out = torch.mm(gathered, filters_reshaped[k_tap])
         out_features.index_add_(0, out_idx, conv_out)
 
     return out_features
@@ -329,7 +329,7 @@ def _indice_conv_backward_py(features, filters, out_bp, indice_pairs,
             continue
         all_in_idx.append(indice_pairs[k_tap, 0, :n])
         all_out_idx.append(indice_pairs[k_tap, 1, :n])
-        all_kernel_idx.append(torch.full((n,), k, device=device, dtype=torch.long))
+        all_kernel_idx.append(torch.full((n,), k_tap, device=device, dtype=torch.long))
 
     if len(all_in_idx) == 0:
         if filters.dim() != 3:
@@ -622,7 +622,7 @@ def _grouping_operation_py(features, idx, xyz_batch_cnt=None, new_xyz_batch_cnt=
         return out
     elif features.dim() == 2:  # (n, channels) stacked 模式
         channels = features.shape[1]
-        m, num_kernel = idx.shape
+        m, num_samples = idx.shape
         # 修复: idx 里有 -1 (空球查询), 用 0 替换避免负索引
         idx_safe = idx.clone()
         idx_safe[idx_safe < 0] = 0
@@ -906,7 +906,7 @@ def _subm_gemm(self, ctx, weight_flat, nb, compute_dtype):
         w2p = torch.constant_pad_nd(
             weight_flat.reshape(k27 * c_in, self.out_channels).t().contiguous(),
             [0, k_pad - k27 * c_in], 0.0)
-        output16 = torch.matmul(gathered16, w2p)
+        output16 = torch.matmul(gathered16, w2p.t())
         if bias_h is not None:
             output16 = output16 + bias_h
         return output16[:n].to(compute_dtype)
