@@ -23,7 +23,7 @@ _lib.define(
 )
 
 _lib.define(
-    "compose_kitti_proj_matrix(Tensor P2, Tensor R0, Tensor Tr_velo_to_cam) -> Tensor"
+    "compose_kitti_proj_matrix(Tensor R0, Tensor Tr_velo2cam, Tensor P2) -> Tensor"
 )
 
 _lib.define(
