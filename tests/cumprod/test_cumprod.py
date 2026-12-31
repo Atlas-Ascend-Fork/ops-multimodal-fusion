@@ -92,10 +92,14 @@ def test_cumprod_non_contiguous_input(dtype):
     x = _make_input((5, 7), dtype, 123).t()
     assert not x.is_contiguous()
 
-    y = torch.ops.ops_multimodal_fusion.cumprod(x.npu(), 1).cpu()
+    x_npu = x.npu()
+    y = torch.ops.ops_multimodal_fusion.cumprod(x_npu, 1)
+    meta_x = torch.empty_strided(x_npu.shape, x_npu.stride(), dtype=dtype, device="meta")
+    meta = torch.ops.ops_multimodal_fusion.cumprod(meta_x, 1)
+    assert meta.stride() == y.stride()
     expected = _expected(x, 1, dtype)
 
-    _assert_close(y, expected, f"cumprod non-contiguous mismatch dtype={dtype}")
+    _assert_close(y.cpu(), expected, f"cumprod non-contiguous mismatch dtype={dtype}")
 
 
 @pytest.mark.skipif(not torch.npu.is_available(), reason="NPU device not found")
